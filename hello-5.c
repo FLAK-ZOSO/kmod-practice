@@ -15,6 +15,8 @@ static char* mystring = "This is my string";
 static int myintarray[2] = { 420, 420 };
 static int arr_argc = 0; // Here the count of elements will be stored
 
+static int watched = 69;
+
 module_param(myshort, short, S_IRUSR | S_IWUSR | S_IWGRP | S_IWGRP);
 MODULE_PARM_DESC(myshort, "A short integer");
 
@@ -23,6 +25,32 @@ MODULE_PARM_DESC(mystring, "A short string");
 
 module_param_array(myintarray, int, &arr_argc, 0000);
 MODULE_PARM_DESC(myintarray, "A short array of integers");
+
+static int watched_set(const char* val, const struct kernel_param* kp)
+{
+	int ret = param_set_int(val, kp);
+	if (ret) return ret;
+
+	pr_info("watched updated to %d\n", watched);
+	return 0;
+}
+
+static int watched_get(char* buffer, const struct kernel_param* kp)
+{
+	int ret = param_get_int(buffer, kp);
+	if (ret >= 0)
+		pr_info("watched was read\n");
+
+	return ret;
+}
+
+static const struct kernel_param_ops watched_ops = {
+	.set = watched_set,
+	.get = watched_get,
+};
+
+module_param_cb(watched, &watched_ops, &watched, 0644);
+MODULE_PARM_DESC(watched, "An integer that logs every update");
 
 static int __init hello_init(void)
 {
