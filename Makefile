@@ -4,6 +4,7 @@ obj-m += hello-5.o
 obj-m += startstop.o
 startstop-objs := start.o stop.o
 obj-m += chardev.o
+obj-m += proc-6.o
 
 KDIR := /lib/modules/$(shell uname -r)/build  
 PWD := $(CURDIR)
