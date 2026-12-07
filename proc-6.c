@@ -22,6 +22,8 @@ ssize_t procfile_read(struct file *file_pointer, char __user *buffer,
 		return 0;
 	/// \todo SHA-3 calculation
     /// \todo output as hexadecimal, needs 2n+1 buffer size
+	strscpy(digest, input, len);
+	/// \warning non-NULL-terminated string up here
 
     count = min(buffer_length, len - (size_t)*offset);
 	pr_info("offset=%lld", *offset);
@@ -57,6 +59,7 @@ static const char PROC_NAME[] = "hasher";
 static __init int proc6_init(void)
 {
 	memset(digest, 0, sizeof(digest));
+	memset(input, 0, sizeof(input));
 	our_proc_file = proc_create(PROC_NAME, 0644, NULL, &proc_file_fops);
 	if (NULL == our_proc_file) {
 		pr_alert("Could not create /proc/%s\n", PROC_NAME);
