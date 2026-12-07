@@ -16,35 +16,40 @@ ssize_t procfile_read(struct file *file_pointer, char __user *buffer,
                         size_t buffer_length, loff_t *offset)
 {
 	int len = sizeof(digest);
-	ssize_t ret = len;
-	/// \todo SHA-3 calculation
-
-	pr_info("offset=%lld", *offset);
+	size_t count = len;
 	// We ignore the offset unless it's beyond the output
-	if (*offset >= ret || copy_to_user(buffer, digest, len)) {
+    if (*offset >= len)
+		return 0;
+	/// \todo SHA-3 calculation
+    /// \todo output as hexadecimal, needs 2n+1 buffer size
+
+    count = min(buffer_length, len - (size_t)*offset);
+	pr_info("offset=%lld", *offset);
+	if (copy_to_user(buffer, digest, count)) {
 		pr_info("copy_to_user failed");
-		ret = 0;
-	} else {
-		pr_info("procfile read %s\n", file_pointer->f_path.dentry->d_name.name);
-		*offset += len;
+		return -EFAULT;
 	}
-	return ret;
+	pr_info("procfile read %s\n", file_pointer->f_path.dentry->d_name.name);
+	*offset += count;
+	return count;
 }
 
 ssize_t procfile_write(struct file *file_pointer, const char __user *buffer,
                         size_t buffer_length, loff_t *offset)
 {
 	int len = sizeof(input);
-	ssize_t ret = len;
+	if (*offset >= len)
+		return 0;
+
+	size_t count = min(buffer_length, len - (size_t)*offset);
 	memset(input, 0, sizeof(input));
-	if (*offset >= ret || copy_from_user(input, buffer, len)) {
+	if (copy_from_user(input, buffer, count)) {
 		pr_info("copy_from_user failed");
-		ret = 0;
-	} else {
-		pr_info("procfile written %s\n", file_pointer->f_path.dentry->d_name.name);
-		*offset += len;
+		return -EFAULT;
 	}
-	return ret;
+	pr_info("procfile written %s\n", file_pointer->f_path.dentry->d_name.name);
+	*offset += len;
+	return count;
 }
 
 static const char PROC_NAME[] = "hasher";
