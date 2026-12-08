@@ -19,7 +19,7 @@ ssize_t procfile_read(struct file *file_pointer, char __user *buffer,
 {
 	size_t count = sizeof(digest);
 	// We ignore the offset unless it's beyond the output
-	if (*offset >= SHA512_DIGEST_SIZE*2+1)
+	if (*offset >= SHA512_DIGEST_SIZE*2)
 		return 0;
 
 	sha512(input, strlen(input), digest);
@@ -33,7 +33,7 @@ ssize_t procfile_read(struct file *file_pointer, char __user *buffer,
 		strcat(hex_digest, tmp);
 	}
 
-	const ssize_t hex_len = sizeof(hex_digest);
+	const ssize_t hex_len = strlen(hex_digest);
 	count = min(buffer_length, hex_len - (size_t)*offset);
 	pr_info("offset=%lld", *offset);
 	if (copy_to_user(buffer, hex_digest, count)) {
