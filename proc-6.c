@@ -22,7 +22,7 @@ ssize_t procfile_read(struct file *file_pointer, char __user *buffer,
 	if (*offset >= SHA512_DIGEST_SIZE*2)
 		return 0;
 
-	sha512(input, strlen(input), digest);
+	sha512(input, sizeof(input), digest);
 	// https://codereview.stackexchange.com/q/192329/254422
 	char hex_digest[SHA512_DIGEST_SIZE*2+1];
 	memset(hex_digest, 0, SHA512_DIGEST_SIZE*2+1);
@@ -56,13 +56,12 @@ ssize_t procfile_write(struct file *file_pointer, const char __user *buffer,
 		memset(input, 0, sizeof(input));
 
 	size_t count = min(buffer_length, len - (size_t)*offset);
-	if (copy_from_user(input, buffer, count)) {
+	if (copy_from_user(input + *offset, buffer, count)) {
 		pr_info("copy_from_user failed");
 		return -EFAULT;
 	}
 	pr_info("procfile written %s\n", file_pointer->f_path.dentry->d_name.name);
-	input[sizeof(input)-1] = '\0';
-	*offset += strlen(input);
+	*offset += count;
 	return count;
 }
 
