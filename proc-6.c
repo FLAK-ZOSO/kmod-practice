@@ -30,7 +30,7 @@ ssize_t procfile_read(struct file *file_pointer, char __user *buffer,
 	char tmp[2+1];
 
 	for (size_t i = 0; i < sizeof(digest); i++) {
-		scnprintf(tmp, 2, "%.2x", digest[i]);
+		scnprintf(tmp, 2+1, "%.2x", digest[i]);
 		strcat(hex_digest, tmp);
 	}
 
