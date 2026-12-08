@@ -60,7 +60,7 @@ ssize_t procfile_write(struct file *file_pointer, const char __user *buffer,
 		return -EFAULT;
 	}
 	pr_info("procfile written %s\n", file_pointer->f_path.dentry->d_name.name);
-	*offset += len;
+	*offset += strlen(input);
 	return count;
 }
 
