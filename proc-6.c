@@ -2,6 +2,8 @@
 #include <linux/uaccess.h>
 #include <linux/proc_fs.h>
 #include <linux/string.h>
+#include <linux/crypto.h>
+#include <crypto/sha2.h>
 
 static const struct proc_ops proc_file_fops = {
     .proc_read = procfile_read,
@@ -9,7 +11,7 @@ static const struct proc_ops proc_file_fops = {
 };
 
 static struct proc_dir_entry *our_proc_file;
-static char digest[64];
+static char digest[SHA512_DIGEST_SIZE];
 static char input[64];
 
 ssize_t procfile_read(struct file *file_pointer, char __user *buffer,
@@ -18,16 +20,24 @@ ssize_t procfile_read(struct file *file_pointer, char __user *buffer,
 	int len = sizeof(digest);
 	size_t count = len;
 	// We ignore the offset unless it's beyond the output
-    if (*offset >= len)
+	if (*offset >= len)
 		return 0;
-	/// \todo SHA-3 calculation
-    /// \todo output as hexadecimal, needs 2n+1 buffer size
-	strscpy(digest, input, len);
-	/// \warning non-NULL-terminated string up here
 
-    count = min(buffer_length, len - (size_t)*offset);
+	sha512(input, sizeof(input), digest);
+	// https://codereview.stackexchange.com/q/192329/254422
+	char hex_digest[SHA512_DIGEST_SIZE*2 + 1];
+	memset(hex_digest, 0, SHA512_DIGEST_SIZE*2 + 1);
+	char tmp[2 + 1];
+
+	for (size_t i = 0; i < sizeof(digest); i++) {
+		scnprintf(tmp, 2, "%.2x", digest[i]);
+		strcat(hex_digest, tmp);
+	}
+
+	const ssize_t hex_len = sizeof(hex_digest);
+	count = min(buffer_length, hex_len - (size_t)*offset);
 	pr_info("offset=%lld", *offset);
-	if (copy_to_user(buffer, digest, count)) {
+	if (copy_to_user(buffer, hex_digest, count)) {
 		pr_info("copy_to_user failed");
 		return -EFAULT;
 	}
@@ -78,5 +88,5 @@ static __exit void proc6_exit(void)
 module_init(proc6_init);
 module_exit(proc6_exit);
 
-MODULE_DESCRIPTION("SHA-3 as a service");
+MODULE_DESCRIPTION("SHA-512 as a service");
 MODULE_LICENSE("GPL");
