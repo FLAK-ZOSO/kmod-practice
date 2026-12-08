@@ -11,16 +11,15 @@ static const struct proc_ops proc_file_fops = {
 };
 
 static struct proc_dir_entry *our_proc_file;
-static char digest[SHA512_DIGEST_SIZE];
+static unsigned char digest[SHA512_DIGEST_SIZE];
 static char input[64];
 
 ssize_t procfile_read(struct file *file_pointer, char __user *buffer,
 						size_t buffer_length, loff_t *offset)
 {
-	int len = sizeof(digest);
-	size_t count = len;
+	size_t count = sizeof(digest);
 	// We ignore the offset unless it's beyond the output
-	if (*offset >= len)
+	if (*offset >= SHA512_DIGEST_SIZE*2+1)
 		return 0;
 
 	sha512(input, strlen(input), digest);
@@ -30,7 +29,7 @@ ssize_t procfile_read(struct file *file_pointer, char __user *buffer,
 	char tmp[2+1];
 
 	for (size_t i = 0; i < sizeof(digest); i++) {
-		scnprintf(tmp, 2+1, "%.2x", digest[i]);
+		scnprintf(tmp, 2+1, "%02x", digest[i]);
 		strcat(hex_digest, tmp);
 	}
 
@@ -53,8 +52,10 @@ ssize_t procfile_write(struct file *file_pointer, const char __user *buffer,
 	if (*offset >= len)
 		return 0;
 
+	if (*offset == 0)
+		memset(input, 0, sizeof(input));
+
 	size_t count = min(buffer_length, len - (size_t)*offset);
-	memset(input, 0, sizeof(input));
 	if (copy_from_user(input, buffer, count)) {
 		pr_info("copy_from_user failed");
 		return -EFAULT;
