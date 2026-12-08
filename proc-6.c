@@ -6,8 +6,8 @@
 #include <crypto/sha2.h>
 
 static const struct proc_ops proc_file_fops = {
-    .proc_read = procfile_read,
-    .proc_write = procfile_write,
+	.proc_read = procfile_read,
+	.proc_write = procfile_write,
 };
 
 static struct proc_dir_entry *our_proc_file;
@@ -15,7 +15,7 @@ static char digest[SHA512_DIGEST_SIZE];
 static char input[64];
 
 ssize_t procfile_read(struct file *file_pointer, char __user *buffer,
-                        size_t buffer_length, loff_t *offset)
+						size_t buffer_length, loff_t *offset)
 {
 	int len = sizeof(digest);
 	size_t count = len;
@@ -47,7 +47,7 @@ ssize_t procfile_read(struct file *file_pointer, char __user *buffer,
 }
 
 ssize_t procfile_write(struct file *file_pointer, const char __user *buffer,
-                        size_t buffer_length, loff_t *offset)
+						size_t buffer_length, loff_t *offset)
 {
 	int len = sizeof(input);
 	if (*offset >= len)
