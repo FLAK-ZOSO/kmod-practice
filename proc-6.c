@@ -30,7 +30,7 @@ ssize_t procfile_read(struct file *file_pointer, char __user *buffer,
 	sha512(input, strlen(input), digest);
 	// https://codereview.stackexchange.com/q/192329/254422
 	char hex_digest[SHA512_DIGEST_SIZE*2+1];
-	memset(hex_digest, 0, SHA512_DIGEST_SIZE*2+1);
+	memset(hex_digest, 0, sizeof(hex_digest));
 
 	for (size_t i = 0; i < sizeof(digest); i++) {
 		scnprintf(hex_digest + 2*i, 2+1, "%02x", digest[i]);
