@@ -74,17 +74,17 @@ static __init int proc6_init(void)
 	memset(input, 0, sizeof(input));
 	our_proc_file = proc_create(PROC_NAME, 0644, NULL, &proc_file_fops);
 	if (NULL == our_proc_file) {
-		pr_alert("Could not create /proc/%s\n", PROC_NAME);
+		pr_alert("Could not create procfs file '%s'\n", PROC_NAME);
 		return -ENOMEM;
 	}
-	pr_info("Created /proc/%s\n", PROC_NAME);
+	pr_info("Created procfs file '%s'\n", PROC_NAME);
 	return 0;
 }
 
 static __exit void proc6_exit(void)
 {
 	proc_remove(our_proc_file);
-	pr_info("Removed /proc/%s\n", PROC_NAME);
+	pr_info("Removed procfs file '%s'\n", PROC_NAME);
 }
 
 module_init(proc6_init);
