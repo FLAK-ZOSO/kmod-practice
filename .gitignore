@@ -2,6 +2,7 @@
 *.o
 *.mod
 *.mod.c
+*.o.d
 *.s
 *.ko
 Module.symvers
