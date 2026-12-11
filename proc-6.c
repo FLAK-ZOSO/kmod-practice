@@ -22,7 +22,7 @@ ssize_t procfile_read(struct file *file_pointer, char __user *buffer,
 	if (*offset >= SHA512_DIGEST_SIZE*2)
 		return 0;
 
-	sha512(input, sizeof(input), digest);
+	sha512(input, strlen(input), digest);
 	// https://codereview.stackexchange.com/q/192329/254422
 	char hex_digest[SHA512_DIGEST_SIZE*2+1];
 	memset(hex_digest, 0, SHA512_DIGEST_SIZE*2+1);
