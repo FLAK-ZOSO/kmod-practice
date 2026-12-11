@@ -26,11 +26,9 @@ ssize_t procfile_read(struct file *file_pointer, char __user *buffer,
 	// https://codereview.stackexchange.com/q/192329/254422
 	char hex_digest[SHA512_DIGEST_SIZE*2+1];
 	memset(hex_digest, 0, SHA512_DIGEST_SIZE*2+1);
-	char tmp[2+1];
 
 	for (size_t i = 0; i < sizeof(digest); i++) {
-		scnprintf(tmp, 2+1, "%02x", digest[i]);
-		strcat(hex_digest, tmp);
+		scnprintf(hex_digest + 2*i, 2+1, "%02x", digest[i]);
 	}
 
 	const ssize_t hex_len = strlen(hex_digest);
