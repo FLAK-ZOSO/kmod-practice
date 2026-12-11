@@ -1,3 +1,8 @@
+/** \file proc-6.c
+ * \details A Linux kernel module to hash a short string
+ * \warning It assumes a single and nonsequential user of the interface
+ * 			as it relies on global state and has no concurrency checks.
+ */
 #include "proc-6.h"
 #include <linux/uaccess.h>
 #include <linux/proc_fs.h>
