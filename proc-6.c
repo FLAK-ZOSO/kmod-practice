@@ -57,8 +57,10 @@ ssize_t procfile_write(struct file *file_pointer, const char __user *buffer,
 	if (*offset >= len)
 		return 0;
 
-	if (*offset == 0)
+	if (*offset == 0) {
+		input.written = 0;
 		memset(input.buffer, 0, sizeof(input.buffer));
+	}
 
 	size_t count = min(buffer_length, len - (size_t)*offset);
 	if (count < buffer_length)
