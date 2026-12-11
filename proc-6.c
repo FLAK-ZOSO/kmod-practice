@@ -27,7 +27,7 @@ ssize_t procfile_read(struct file *file_pointer, char __user *buffer,
 {
 	size_t count;
 	static unsigned char digest[SHA512_DIGEST_SIZE];
-	if (*offset >= SHA512_DIGEST_SIZE*2+1)
+	if (*offset >= SHA512_DIGEST_SIZE*2)
 		return 0;
 
 	/// \note Maybe in the future don't recompute the hash each time
