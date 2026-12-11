@@ -37,8 +37,7 @@ ssize_t procfile_read(struct file *file_pointer, char __user *buffer,
 
 	const ssize_t hex_len = strlen(hex_digest);
 	count = min(buffer_length, hex_len - (size_t)*offset);
-	pr_info("offset=%lld", *offset);
-	if (copy_to_user(buffer, hex_digest, count)) {
+	if (copy_to_user(buffer, hex_digest+*offset, count)) {
 		pr_info("copy_to_user failed");
 		return -EFAULT;
 	}
