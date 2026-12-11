@@ -79,6 +79,7 @@ static __init int proc6_init(void)
 {
 	memset(input.buffer, 0, sizeof(input.buffer));
 	input.written = 0;
+	/// \note 0644 to allow the root user to write and the others to read
 	our_proc_file = proc_create(PROC_NAME, 0644, NULL, &proc_file_fops);
 	if (NULL == our_proc_file) {
 		pr_alert("Could not create procfs file '%s'\n", PROC_NAME);
