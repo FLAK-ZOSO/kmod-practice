@@ -92,7 +92,7 @@ struct proc_dir_entry *proc8_entry;
 static const char PROC_NAME[] = "hasher8";
 
 static int __init proc8_init(void) {
-	proc8_entry = proc_create(PROC_NAME, S_IRUGO|S_IWUSR, NULL, &fops);
+	proc8_entry = proc_create(PROC_NAME, S_IRUGO|S_IWUGO, NULL, &fops);
 	if (proc8_entry == NULL)
 		return -ENOMEM;
 	pr_info("Created procfs file %s", PROC_NAME);
