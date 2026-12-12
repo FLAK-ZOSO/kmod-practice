@@ -69,7 +69,7 @@ ssize_t	proc8_read(struct file *fptr, char __user *buffer,
 ssize_t	proc8_write(struct file *fptr, const char __user *buffer,
 					size_t buffer_size, loff_t *offset) {
 	if (*offset >= PROC8_INPUT_MAX)
-		return 0;
+		return -E2BIG;
 	if (*offset < 0)
 		return -EINVAL;
 	struct proc8_ctx *ctx = fptr->private_data;
