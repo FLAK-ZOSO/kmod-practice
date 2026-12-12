@@ -44,9 +44,9 @@ ssize_t	proc8_read(struct file *fptr, char __user *buffer,
 	hex_digest[PROC8_HEX_SIZE] = '\n';
 
 	size_t count = min(buffer_size, (PROC8_HEX_SIZE+1)-(size_t)*offset);
-	if (copy_to_user(buffer, hex_digest, count)) {
+	if (copy_to_user(buffer, hex_digest + *offset, count)) {
 		pr_info("copy_to_user failed");
-		return 0;
+		return -EFAULT;
 	}
 
 	*offset += count;
