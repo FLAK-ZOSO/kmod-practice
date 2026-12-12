@@ -1,5 +1,10 @@
-/** \file 
- * 
+/** \file proc-8.c
+ * A Linux kernel module to hash up to a KiB with SHA-512
+ * \details The userspace program opens the procfs file hasher8,
+ * 			writes its payload to it and then reads out its hash
+ * \note It appends a newline character to the hexadecimal output
+ * \todo Userspace side testing of the functionality
+ * \see proc-8.py
  */
 #include "proc-8.h"
 #include <linux/kernel.h>
@@ -107,4 +112,5 @@ static void __exit proc8_exit(void) {
 module_init(proc8_init);
 module_exit(proc8_exit);
 
+MODULE_DESCRIPTION("SHA-512 of up to a KiB");
 MODULE_LICENSE("GPL");
