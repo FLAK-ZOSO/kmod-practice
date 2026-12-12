@@ -15,7 +15,13 @@ struct proc8_ctx {
 };
 
 int	proc8_open(struct inode *inode, struct file *fptr) {
+	struct proc8_ctx *ctx = kzalloc(sizeof(struct proc8_ctx), GFP_KERNEL);
+	if (ctx == NULL)
+		return -ENOMEM;
 
+	mutex_init(&ctx->mut);
+	fptr->private_data = ctx;
+	return 0;
 }
 
 ssize_t	proc8_read(struct file *fptr, char __user *buffer,
@@ -29,7 +35,8 @@ ssize_t	proc8_write(struct file *fptr, char __user *buffer,
 }
 
 int	proc8_release(struct inode *inode, struct file *fptr) {
-
+	kfree(fptr->private_data);
+	return 0;
 }
 
 struct proc_ops fops = {
