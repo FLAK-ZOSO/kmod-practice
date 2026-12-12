@@ -4,6 +4,7 @@
 #include <linux/proc_fs.h>
 #include <crypto/sha2.h>
 #include <linux/stat.h>
+#include <linux/minmax.h>
 
 #define PROC8_NAME	"hasher8"
 #define PROC8_INPUT_MAX	4096
@@ -11,7 +12,8 @@
 
 struct proc8_ctx {
 	struct mutex mut;
-	char hex_digest[PROC8_HEX_SIZE + 1];
+	size_t written;
+	char input[PROC8_INPUT_MAX];
 };
 
 int	proc8_open(struct inode *inode, struct file *fptr) {
@@ -20,18 +22,51 @@ int	proc8_open(struct inode *inode, struct file *fptr) {
 		return -ENOMEM;
 
 	mutex_init(&ctx->mut);
+	ctx->written = 0;
 	fptr->private_data = ctx;
 	return 0;
 }
 
 ssize_t	proc8_read(struct file *fptr, char __user *buffer,
 					size_t buffer_size, loff_t *offset) {
-	
+	struct proc8_ctx *ctx = fptr->private_data;
+	if (*offset >= PROC8_HEX_SIZE+1)
+		return 0;
+
+	u8 digest[SHA512_DIGEST_SIZE];
+	mutex_lock(&ctx->mut);
+	sha512(ctx->input, ctx->written, digest);
+	mutex_unlock(&ctx->mut);
+
+	char hex_digest[PROC8_HEX_SIZE+1];
+	for (size_t i = 0; i < PROC8_HEX_SIZE; i++)
+		scnprintf(hex_digest + i*2, 2+1, "%02x", digest[i]);
+	hex_digest[PROC8_HEX_SIZE] = '\n';
+
+	size_t count = min(buffer_size, (PROC8_HEX_SIZE+1)-(size_t)*offset);
+	if (copy_to_user(buffer, hex_digest, count)) {
+		pr_info("copy_to_user failed");
+		return 0;
+	}
+
+	*offset += count;
+	return count;
 }
 
-ssize_t	proc8_write(struct file *fptr, char __user *buffer,
+ssize_t	proc8_write(struct file *fptr, const char __user *buffer,
 					size_t buffer_size, loff_t *offset) {
-	
+	struct proc8_ctx *ctx = fptr->private_data;
+	if (*offset >= PROC8_INPUT_MAX)
+		return 0;
+
+	mutex_lock(&ctx->mut);
+	ssize_t copied = simple_write_to_buffer(
+		ctx->input, PROC8_INPUT_MAX-(ctx->written),
+		offset, buffer, buffer_size
+	);
+	ctx->written += copied;
+	mutex_unlock(&ctx->mut);
+	return copied;
 }
 
 int	proc8_release(struct inode *inode, struct file *fptr) {
