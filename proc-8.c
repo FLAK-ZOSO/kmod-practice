@@ -6,7 +6,6 @@
  * \todo Userspace side testing of the functionality
  * \see proc-8.py
  */
-#include "proc-8.h"
 #include <linux/kernel.h>
 #include <linux/module.h>
 #include <linux/mutex.h>
@@ -25,7 +24,7 @@ struct proc8_ctx {
 	char input[PROC8_INPUT_MAX];
 };
 
-int	proc8_open(struct inode *inode, struct file *fptr) {
+static int proc8_open(struct inode *inode, struct file *fptr) {
 	struct proc8_ctx *ctx = kzalloc(sizeof(struct proc8_ctx), GFP_KERNEL);
 	if (ctx == NULL)
 		return -ENOMEM;
@@ -36,7 +35,7 @@ int	proc8_open(struct inode *inode, struct file *fptr) {
 	return 0;
 }
 
-ssize_t	proc8_read(struct file *fptr, char __user *buffer,
+static ssize_t proc8_read(struct file *fptr, char __user *buffer,
 					size_t buffer_size, loff_t *offset) {
 	if (buffer_size == 0)
 		return 0;
@@ -66,7 +65,7 @@ ssize_t	proc8_read(struct file *fptr, char __user *buffer,
 	return count;
 }
 
-ssize_t	proc8_write(struct file *fptr, const char __user *buffer,
+static ssize_t proc8_write(struct file *fptr, const char __user *buffer,
 					size_t buffer_size, loff_t *offset) {
 	if (*offset >= PROC8_INPUT_MAX)
 		return -E2BIG;
@@ -85,7 +84,7 @@ ssize_t	proc8_write(struct file *fptr, const char __user *buffer,
 	return copied;
 }
 
-int	proc8_release(struct inode *inode, struct file *fptr) {
+static int proc8_release(struct inode *inode, struct file *fptr) {
 	kfree(fptr->private_data);
 	return 0;
 }
