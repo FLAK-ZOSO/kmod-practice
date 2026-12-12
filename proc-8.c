@@ -42,6 +42,8 @@ ssize_t	proc8_read(struct file *fptr, char __user *buffer,
 		return 0;
 	if (*offset >= PROC8_HEX_SIZE+1)
 		return 0;
+	if (*offset < 0)
+		return -EINVAL;
 	struct proc8_ctx *ctx = fptr->private_data;
 
 	u8 digest[SHA512_DIGEST_SIZE];
@@ -66,9 +68,11 @@ ssize_t	proc8_read(struct file *fptr, char __user *buffer,
 
 ssize_t	proc8_write(struct file *fptr, const char __user *buffer,
 					size_t buffer_size, loff_t *offset) {
-	struct proc8_ctx *ctx = fptr->private_data;
 	if (*offset >= PROC8_INPUT_MAX)
 		return 0;
+	if (*offset < 0)
+		return -EINVAL;
+	struct proc8_ctx *ctx = fptr->private_data;
 
 	mutex_lock(&ctx->mut);
 	ssize_t copied = simple_write_to_buffer(
