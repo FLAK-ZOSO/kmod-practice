@@ -63,7 +63,7 @@ ssize_t	proc8_write(struct file *fptr, const char __user *buffer,
 
 	mutex_lock(&ctx->mut);
 	ssize_t copied = simple_write_to_buffer(
-		ctx->input, PROC8_INPUT_MAX - *offset,
+		ctx->input, sizeof(ctx->input),
 		offset, buffer, buffer_size
 	);
 	ctx->written += copied;
