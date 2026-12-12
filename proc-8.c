@@ -40,10 +40,10 @@ ssize_t	proc8_read(struct file *fptr, char __user *buffer,
 					size_t buffer_size, loff_t *offset) {
 	if (buffer_size == 0)
 		return 0;
-	if (*offset >= PROC8_HEX_SIZE+1)
-		return 0;
 	if (*offset < 0)
 		return -EINVAL;
+	if (*offset >= PROC8_HEX_SIZE+1)
+		return 0;
 	struct proc8_ctx *ctx = fptr->private_data;
 
 	u8 digest[SHA512_DIGEST_SIZE];
