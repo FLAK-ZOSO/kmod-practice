@@ -39,7 +39,7 @@ ssize_t	proc8_read(struct file *fptr, char __user *buffer,
 	mutex_unlock(&ctx->mut);
 
 	char hex_digest[PROC8_HEX_SIZE+1];
-	for (size_t i = 0; i < PROC8_HEX_SIZE; i++)
+	for (size_t i = 0; i < SHA512_DIGEST_SIZE; i++)
 		scnprintf(hex_digest + i*2, 2+1, "%02x", digest[i]);
 	hex_digest[PROC8_HEX_SIZE] = '\n';
 
