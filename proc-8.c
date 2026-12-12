@@ -3,6 +3,7 @@
 #include <linux/mutex.h>
 #include <linux/proc_fs.h>
 #include <crypto/sha2.h>
+#include <linux/stat.h>
 
 #define PROC8_NAME	"hasher8"
 #define PROC8_INPUT_MAX	4096
@@ -39,13 +40,19 @@ struct proc_ops fops = {
 	.proc_release = proc8_release,
 };
 struct proc_dir_entry *proc8_entry;
+static const char PROC_NAME[] = "hasher8";
 
 static int __init proc8_init(void) {
-	/// \todo
+	proc8_entry = proc_create(PROC_NAME, S_IRUGO|S_IWUSR, NULL, &fops);
+	if (proc8_entry == NULL)
+		return -ENOMEM;
+	pr_info("Created procfs file %s", PROC_NAME);
+	return 0;
 }
 
 static void __exit proc8_exit(void) {
-	/// \todo
+	proc_remove(proc8_entry);
+	pr_info("Removed procfs file %s", PROC_NAME);
 }
 
 module_init(proc8_init);
