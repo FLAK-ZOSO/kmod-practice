@@ -75,8 +75,8 @@ ssize_t	proc8_write(struct file *fptr, const char __user *buffer,
 		ctx->input, sizeof(ctx->input),
 		offset, buffer, buffer_size
 	);
-	if (copied >= 0)
-		ctx->written += copied;
+	if (copied > 0 && *offset > ctx->written)
+		ctx->written = *offset;
 	mutex_unlock(&ctx->mut);
 	return copied;
 }
