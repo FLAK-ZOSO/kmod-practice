@@ -20,17 +20,21 @@
 
 struct proc8_ctx {
 	struct mutex mut;
-	size_t written;
-	char input[PROC8_INPUT_MAX];
+	struct sha512_ctx *ctx;
 };
 
 static int proc8_open(struct inode *inode, struct file *fptr) {
 	struct proc8_ctx *ctx = kzalloc(sizeof(struct proc8_ctx), GFP_KERNEL);
 	if (ctx == NULL)
 		return -ENOMEM;
+	ctx->ctx = kzalloc(sizeof(struct sha512_ctx), GFP_KERNEL);
+	if (ctx->ctx == NULL) {
+		kfree(ctx);
+		return -ENOMEM;
+	}
 
 	mutex_init(&ctx->mut);
-	ctx->written = 0;
+	sha512_init(ctx->ctx);
 	fptr->private_data = ctx;
 	return 0;
 }
@@ -47,7 +51,8 @@ static ssize_t proc8_read(struct file *fptr, char __user *buffer,
 
 	u8 digest[SHA512_DIGEST_SIZE];
 	mutex_lock(&ctx->mut);
-	sha512(ctx->input, ctx->written, digest);
+	/// \warning This does not support multiple read calls
+	sha512_final(ctx->ctx, digest);
 	mutex_unlock(&ctx->mut);
 
 	char hex_digest[PROC8_HEX_SIZE+1];
@@ -67,24 +72,39 @@ static ssize_t proc8_read(struct file *fptr, char __user *buffer,
 
 static ssize_t proc8_write(struct file *fptr, const char __user *buffer,
 					size_t buffer_size, loff_t *offset) {
+	if (buffer_size == 0)
+		return 0;
 	if (*offset >= PROC8_INPUT_MAX)
 		return -E2BIG;
 	if (*offset < 0)
 		return -EINVAL;
 	struct proc8_ctx *ctx = fptr->private_data;
+	size_t input_buffer_size =
+		min(PROC8_INPUT_MAX - (size_t)*offset, buffer_size);
+	char *input = kzalloc(input_buffer_size, GFP_KERNEL);
+	if (input == NULL)
+		return -ENOMEM;
+
+	loff_t tmp_offset = 0;
+	ssize_t copied = simple_write_to_buffer(
+		input, input_buffer_size,
+		&tmp_offset, buffer, buffer_size
+	);
+	if (copied < 0)
+		goto proc8_write_cleanup;
 
 	mutex_lock(&ctx->mut);
-	ssize_t copied = simple_write_to_buffer(
-		ctx->input, sizeof(ctx->input),
-		offset, buffer, buffer_size
-	);
-	if (copied > 0 && *offset > ctx->written)
-		ctx->written = *offset;
+	sha512_update(ctx->ctx, input, copied);
 	mutex_unlock(&ctx->mut);
+	*offset += copied;
+proc8_write_cleanup:
+	kfree(input);
+
 	return copied;
 }
 
 static int proc8_release(struct inode *inode, struct file *fptr) {
+	kfree(((struct proc8_ctx*)fptr->private_data)->ctx);
 	kfree(fptr->private_data);
 	return 0;
 }
