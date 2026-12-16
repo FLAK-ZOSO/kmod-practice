@@ -56,6 +56,7 @@ static ssize_t proc8_read(struct file *fptr, char __user *buffer,
 	if (!ctx->digest_read) {
 		sha512_final(ctx->ctx, ctx->digest);
 		ctx->digest_read = true;
+		*offset = 0;
 	}
 	mutex_unlock(&ctx->mut);
 
