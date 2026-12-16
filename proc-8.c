@@ -121,7 +121,6 @@ struct proc_ops fops = {
 	.proc_open = proc8_open,
 	.proc_write = proc8_write,
 	.proc_read = proc8_read,
-	.proc_lseek = default_llseek,
 	.proc_release = proc8_release,
 };
 struct proc_dir_entry *proc8_entry;
