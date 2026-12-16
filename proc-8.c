@@ -21,6 +21,8 @@
 struct proc8_ctx {
 	struct mutex mut;
 	struct sha512_ctx *ctx;
+	bool digest_read;
+	u8 digest[SHA512_DIGEST_SIZE];
 };
 
 static int proc8_open(struct inode *inode, struct file *fptr) {
@@ -35,6 +37,7 @@ static int proc8_open(struct inode *inode, struct file *fptr) {
 
 	mutex_init(&ctx->mut);
 	sha512_init(ctx->ctx);
+	ctx->digest_read = false;
 	fptr->private_data = ctx;
 	return 0;
 }
@@ -49,15 +52,16 @@ static ssize_t proc8_read(struct file *fptr, char __user *buffer,
 		return 0;
 	struct proc8_ctx *ctx = fptr->private_data;
 
-	u8 digest[SHA512_DIGEST_SIZE];
 	mutex_lock(&ctx->mut);
-	/// \warning This does not support multiple read calls
-	sha512_final(ctx->ctx, digest);
+	if (!ctx->digest_read) {
+		sha512_final(ctx->ctx, ctx->digest);
+		ctx->digest_read = true;
+	}
 	mutex_unlock(&ctx->mut);
 
 	char hex_digest[PROC8_HEX_SIZE+1];
 	for (size_t i = 0; i < SHA512_DIGEST_SIZE; i++)
-		scnprintf(hex_digest + i*2, 2+1, "%02x", digest[i]);
+		scnprintf(hex_digest + i*2, 2+1, "%02x", ctx->digest[i]);
 	hex_digest[PROC8_HEX_SIZE] = '\n';
 
 	size_t count = min(buffer_size, (PROC8_HEX_SIZE+1)-(size_t)*offset);
@@ -79,6 +83,10 @@ static ssize_t proc8_write(struct file *fptr, const char __user *buffer,
 	if (*offset < 0)
 		return -EINVAL;
 	struct proc8_ctx *ctx = fptr->private_data;
+	mutex_lock(&ctx->mut);
+	if (ctx->digest_read)
+		return -EINVAL;
+	mutex_unlock(&ctx->mut);
 	size_t input_buffer_size =
 		min(PROC8_INPUT_MAX - (size_t)*offset, buffer_size);
 	char *input = kzalloc(input_buffer_size, GFP_KERNEL);
